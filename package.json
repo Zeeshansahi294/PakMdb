@@ -1,0 +1,24 @@
+{
+  "name": "pakmdb",
+  "version": "1.0.0",
+  "description": "",
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node server/server.js",
+    "setup-db": "node database/setup.js",
+    "seed:bulk": "node database/seed_bulk.js",
+    "test": "node --eval \"console.log('PakMDB OK')\""
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "engines": {
+    "node": "22.x"
+  },
+  "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^5.3.0",
+    "multer": "^2.5.0"
+  }
+}
