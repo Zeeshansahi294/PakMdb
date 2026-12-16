@@ -1,7 +1,7 @@
 -- ====================================================================
 -- PakMDB Database Schema (PostgreSQL & ANSI SQL Compatible)
 -- Project: PakMDB (Rating App for Pakistani Dramas & Movies)
--- Author: M. Zeeshan
+-- Authors: M. Zeeshan, Faiqa Arshad, Aiman Waqar, Rumaisa Nadeem
 -- Normalized: 3NF (Third Normal Form) with Foreign Keys & Constraints
 -- ====================================================================
 

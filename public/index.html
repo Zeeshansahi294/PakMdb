@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PakMDB - Pakistani Drama & Movie Database</title>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="dark-mode">
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="navbar">
+    <div class="nav-container">
+      <!-- Brand Logo -->
+      <div class="brand" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+        <div class="brand-badge">
+          <i class="fa-solid fa-film"></i>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">Pak<span class="highlight">MDB</span></span>
+          <span class="brand-sub">Pakistani Cinema & Drama DB</span>
+        </div>
+      </div>
+
+      <!-- Search Bar -->
+      <div class="nav-search">
+        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+        <input type="text" id="searchInput" placeholder="Search dramas, movies, actors, channels..." />
+        <button id="clearSearchBtn" class="clear-search-btn" style="display: none;">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Action Buttons & Student Authentication -->
+      <div class="nav-actions">
+        <!-- Logged Out State: Sign In / Create Account -->
+        <div class="auth-nav-group" id="authLoggedOut">
+          <button class="btn btn-sm btn-outline" onclick="openAuthModal('login')">
+            <i class="fa-solid fa-arrow-right-to-bracket"></i> Sign In
+          </button>
+          <button class="btn btn-sm btn-primary" onclick="openAuthModal('signup')">
+            <i class="fa-solid fa-user-plus"></i> Create Account
+          </button>
+        </div>
+
+        <!-- Logged In State: User Badge & Logout -->
+        <div class="auth-nav-group" id="authLoggedIn" style="display: none;">
+          <div class="user-info-pill" title="Active Student Profile">
+            <i class="fa-solid fa-circle-user user-icon"></i>
+            <span id="navUsername">zeeshan_cs</span>
+          </div>
+          <button class="btn btn-sm btn-outline logout-btn" onclick="logoutStudent()" title="Sign Out">
+            <i class="fa-solid fa-right-from-bracket"></i> Logout
+          </button>
+        </div>
+
+        <!-- Instructor SQL Live Runner -->
+        <button id="openSqlConsoleBtn" class="btn btn-emerald" title="Open SQL Demonstration for Instructor">
+          <i class="fa-solid fa-terminal"></i>
+          <span>SQL Console</span>
+        </button>
+
+        <!-- Add Media Button -->
+        <button id="openAddMediaBtn" class="btn btn-primary" title="Add New Pakistani Drama/Movie">
+          <i class="fa-solid fa-plus"></i>
+          <span>Add Media</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- SUB-NAV / QUICK FILTERS -->
+    <div class="sub-navbar">
+      <div class="filter-pills" id="quickFilterPills">
+        <button class="pill active" data-type="All">All Catalog</button>
+        <button class="pill" data-type="Top10">⭐ IMDb Top 10</button>
+        <button class="pill" data-channel="Hum TV">🟢 Hum TV</button>
+        <button class="pill" data-channel="ARY Digital">🔵 ARY Digital</button>
+        <button class="pill" data-channel="Geo Entertainment">🟣 Geo TV</button>
+        <button class="pill" data-type="Movie">🎬 Feature Movies</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="main-content">
+
+    <!-- HERO BILLBOARD (Netflix style) -->
+    <section class="hero-billboard" id="heroBillboard">
+      <div class="hero-overlay"></div>
+      <div class="hero-content">
+        <div class="hero-tags">
+          <span class="hero-badge badge-trending"><i class="fa-solid fa-fire"></i> #1 Trending in Pakistan</span>
+          <span class="hero-badge badge-channel" id="heroChannel">Hum TV</span>
+          <span class="hero-badge badge-rating" id="heroRating"><i class="fa-solid fa-star"></i> 9.8 / 10</span>
+        </div>
+        <h1 class="hero-title" id="heroTitle">Parizaad</h1>
+        <p class="hero-synopsis" id="heroSynopsis">
+          Parizaad, a dark-skinned college student with a poetic soul, navigates poverty, societal prejudices, and unexpected twists of fate on his journey of self-worth and destiny.
+        </p>
+        <div class="hero-meta" id="heroMeta">
+          <span><i class="fa-regular fa-calendar"></i> 2021</span>
+          <span><i class="fa-solid fa-tv"></i> 29 Episodes</span>
+          <span><i class="fa-solid fa-language"></i> Urdu</span>
+          <span><i class="fa-solid fa-building"></i> MD Productions</span>
+        </div>
+        <div class="hero-actions">
+          <button class="btn btn-hero-primary" id="heroDetailsBtn">
+            <i class="fa-solid fa-circle-info"></i> View Cast & Reviews
+          </button>
+          <button class="btn btn-hero-secondary" id="heroUploadPosterBtn">
+            <i class="fa-solid fa-arrow-up-from-bracket"></i> Upload Poster
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- METRICS STRIP -->
+    <section class="metrics-strip">
+      <div class="metric-item">
+        <span class="metric-number" id="statDramas">10</span>
+        <span class="metric-label">Popular Dramas</span>
+      </div>
+      <div class="metric-divider"></div>
+      <div class="metric-item">
+        <span class="metric-number" id="statMovies">3</span>
+        <span class="metric-label">Pakistani Movies</span>
+      </div>
+      <div class="metric-divider"></div>
+      <div class="metric-item">
+        <span class="metric-number" id="statReviews">15</span>
+        <span class="metric-label">Student Reviews</span>
+      </div>
+      <div class="metric-divider"></div>
+      <div class="metric-item">
+        <span class="metric-number" id="statAwards">14</span>
+        <span class="metric-label">Major Awards Won</span>
+      </div>
+      <div class="metric-divider"></div>
+      <div class="metric-item">
+        <span class="metric-number" id="statChannels">3</span>
+        <span class="metric-label">Top TV Channels</span>
+      </div>
+    </section>
+
+    <!-- SECTION: IMDB TOP 10 RATED DRAMAS -->
+    <section class="catalog-section" id="topRatedSection">
+      <div class="section-header">
+        <div class="section-title-wrap">
+          <span class="section-tag">IMDb Style Leaderboard</span>
+          <h2 class="section-title">⭐ Top Rated Pakistani Dramas</h2>
+        </div>
+        <span class="section-subtitle">Ranked strictly by student reviews and SQL AVG(rating_score)</span>
+      </div>
+      <div class="media-row-carousel" id="topRatedRow">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- SECTION: FEATURED MOVIES -->
+    <section class="catalog-section" id="moviesSection">
+      <div class="section-header">
+        <div class="section-title-wrap">
+          <span class="section-tag">Pakistani Cinema</span>
+          <h2 class="section-title">🎬 Blockbuster Movies</h2>
+        </div>
+        <span class="section-subtitle">Demonstrating polymorphic Media -> Movie inheritance in database</span>
+      </div>
+      <div class="media-row-carousel" id="moviesRow">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- SECTION: FULL CATALOG WITH ADVANCED FILTERS -->
+    <section class="catalog-section" id="allCatalogSection">
+      <div class="section-header flex-header">
+        <div class="section-title-wrap">
+          <span class="section-tag">Explore Database</span>
+          <h2 class="section-title">📺 All Pakistani Dramas & Shows</h2>
+        </div>
+        
+        <!-- Filter Bar Controls -->
+        <div class="filter-controls">
+          <div class="control-group">
+            <label for="filterType">Type:</label>
+            <select id="filterType">
+              <option value="All">All Types</option>
+              <option value="Drama">Dramas</option>
+              <option value="Movie">Movies</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <label for="filterChannel">Channel:</label>
+            <select id="filterChannel">
+              <option value="All">All Channels</option>
+              <!-- Filled via JS -->
+            </select>
+          </div>
+
+          <div class="control-group">
+            <label for="filterGenre">Genre:</label>
+            <select id="filterGenre">
+              <option value="All">All Genres</option>
+              <!-- Filled via JS -->
+            </select>
+          </div>
+
+          <div class="control-group">
+            <label for="sortBy">Sort By:</label>
+            <select id="sortBy">
+              <option value="rating_desc">Highest Rated (IMDb)</option>
+              <option value="release_newest">Newest Release</option>
+              <option value="release_oldest">Classic (Oldest)</option>
+              <option value="title_asc">Title (A-Z)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- MEDIA GRID -->
+      <div class="media-grid" id="allMediaGrid">
+        <!-- Rendered by JS -->
+      </div>
+      <div class="empty-state" id="emptyState" style="display: none;">
+        <i class="fa-solid fa-film empty-icon"></i>
+        <h3>No titles found</h3>
+        <p>Try clearing your search query or adjusting the filters.</p>
+        <button class="btn btn-secondary" onclick="resetAllFilters()">Reset Filters</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-container">
+      <div class="footer-left">
+        <div class="brand footer-brand">
+          <div class="brand-badge"><i class="fa-solid fa-film"></i></div>
+          <span class="brand-name">Pak<span class="highlight">MDB</span></span>
+        </div>
+        <p>Academic Database Management System Project by <strong>M. Zeeshan, Faiqa Arshad, Aiman Waqar, and Rumaisa Nadeem</strong>.</p>
+        <p class="tech-stack-tag">Stack: PostgreSQL / SQLite ANSI SQL | Express.js | React / Vanilla Dark UI</p>
+      </div>
+      <div class="footer-right">
+        <button class="btn btn-sm btn-outline" onclick="openSqlModal()">
+          <i class="fa-solid fa-code"></i> Instructor SQL Viva Queries
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ================================================================= -->
+  <!-- MODAL 1: MEDIA DETAIL VIEW (Cast, Episodes, Reviews, Awards)      -->
+  <!-- ================================================================= -->
+  <div class="modal-backdrop" id="detailModalBackdrop" style="display: none;">
+    <div class="modal-dialog modal-lg">
+      <button class="modal-close-btn" onclick="closeDetailModal()">&times;</button>
+      
+      <!-- Modal Header Banner -->
+      <div class="detail-hero" id="modalHeroBg">
+        <div class="detail-hero-overlay"></div>
+        <div class="detail-header-content">
+          <div class="detail-poster-wrap">
+            <img id="modalPoster" src="/posters/default.jpg" alt="Poster" onerror="this.src='/posters/default.jpg'" />
+            <button class="btn-change-poster" onclick="triggerPosterUploadFromDetail()" title="Upload poster image from your PC">
+              <i class="fa-solid fa-arrow-up-from-bracket"></i> Upload Poster
+            </button>
+          </div>
+          <div class="detail-title-info">
+            <div class="detail-badges" id="modalBadges"></div>
+            <h1 class="detail-title" id="modalTitle">Drama Title</h1>
+            <div class="detail-stats-bar">
+              <div class="imdb-rating-box">
+                <i class="fa-solid fa-star star-icon"></i>
+                <div class="rating-numbers">
+                  <span class="rating-value" id="modalRatingScore">9.5</span>
+                  <span class="rating-max">/10</span>
+                </div>
+                <span class="rating-votes" id="modalVotesCount">(12 reviews)</span>
+              </div>
+              <div class="quick-meta-items" id="modalQuickMeta"></div>
+            </div>
+            <p class="detail-synopsis" id="modalSynopsis"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Tabs Content -->
+      <div class="detail-body">
+        
+        <!-- CAST & CREW -->
+        <div class="detail-section">
+          <h3 class="section-subtitle-heading"><i class="fa-solid fa-users"></i> Cast & Crew</h3>
+          <div class="cast-grid" id="modalCastGrid"></div>
+        </div>
+
+        <!-- AWARDS WON -->
+        <div class="detail-section" id="awardsSectionWrap">
+          <h3 class="section-subtitle-heading"><i class="fa-solid fa-trophy"></i> Awards & Accolades</h3>
+          <div class="awards-list" id="modalAwardsList"></div>
+        </div>
+
+        <!-- EPISODES (For Dramas) -->
+        <div class="detail-section" id="episodesSectionWrap">
+          <h3 class="section-subtitle-heading"><i class="fa-solid fa-list-ol"></i> Key Episodes</h3>
+          <div class="episodes-list" id="modalEpisodesList"></div>
+        </div>
+
+        <!-- STUDENT REVIEWS & SUBMIT REVIEW FORM -->
+        <div class="detail-section">
+          <div class="reviews-header">
+            <h3 class="section-subtitle-heading"><i class="fa-solid fa-comments"></i> Student Reviews</h3>
+            <span class="reviews-count-badge" id="modalReviewsBadge">15 Reviews</span>
+          </div>
+
+          <!-- WRITE REVIEW SECTION -->
+          <!-- State 1: When student is Logged In -->
+          <div class="write-review-card" id="reviewFormContainer" style="display: none;">
+            <h4><i class="fa-solid fa-pen-nib"></i> Leave a Student Review</h4>
+            <form id="reviewForm" onsubmit="submitReview(event)">
+              <div class="review-form-top">
+                <div class="form-group user-group">
+                  <label>Reviewing As:</label>
+                  <span class="reviewer-name-chip" id="currentReviewerChip">Student</span>
+                </div>
+
+                <!-- Star Rating Selector (1 to 10) -->
+                <div class="form-group rating-selector-group">
+                  <label>Your Rating (1 to 10):</label>
+                  <div class="star-rating-picker" id="starPicker">
+                    <!-- Populated via JS (10 interactive stars) -->
+                  </div>
+                  <span class="selected-score-display" id="selectedScoreDisplay">⭐ 10 / 10</span>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="reviewComments">Your Feedback & Critique:</label>
+                <textarea id="reviewComments" rows="3" required placeholder="Write your review of the drama's storyline, acting, OST, and directing..."></textarea>
+              </div>
+
+              <div class="form-footer">
+                <button type="submit" class="btn btn-primary" id="submitReviewBtn">
+                  <i class="fa-solid fa-paper-plane"></i> Submit Review
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- State 2: When visitor is Logged Out -->
+          <div class="login-prompt-card" id="reviewLoginPrompt">
+            <div class="prompt-icon">
+              <i class="fa-solid fa-user-lock"></i>
+            </div>
+            <div class="prompt-text">
+              <h4>Want to rate or review this title?</h4>
+              <p>Students must create a free account or sign in to post reviews and ratings.</p>
+            </div>
+            <div class="prompt-actions">
+              <button class="btn btn-primary btn-sm" onclick="openAuthModal('signup')">
+                <i class="fa-solid fa-user-plus"></i> Create Account
+              </button>
+              <button class="btn btn-outline btn-sm" onclick="openAuthModal('login')">
+                <i class="fa-solid fa-arrow-right-to-bracket"></i> Sign In
+              </button>
+            </div>
+          </div>
+
+          <!-- REVIEWS LIST -->
+          <div class="reviews-list" id="modalReviewsList"></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================================= -->
+  <!-- MODAL 2: PASTE IMAGE URL (Poster & Backdrop)                      -->
+  <!-- ================================================================= -->
+  <div class="modal-backdrop" id="posterModalBackdrop" style="display: none;">
+    <div class="modal-dialog modal-md">
+      <button class="modal-close-btn" onclick="closePosterModal()">&times;</button>
+      <div class="modal-head">
+        <h2><i class="fa-solid fa-image"></i> Paste Drama Poster / Image URL</h2>
+        <p>Update the drama poster and backdrop with any image link (e.g. from Google Images, Wikimedia, or Imgur).</p>
+      </div>
+      <form id="posterForm" onsubmit="savePosterUrl(event)">
+        <input type="hidden" id="posterMediaId" />
+        <div class="form-group">
+          <label for="inputPosterUrl">Poster Image URL (Vertical 2:3 aspect ratio):</label>
+          <input type="url" id="inputPosterUrl" required placeholder="https://example.com/poster.jpg" />
+        </div>
+        <div class="form-group">
+          <label for="inputBackdropUrl">Backdrop Banner URL (Horizontal 16:9 aspect ratio):</label>
+          <input type="url" id="inputBackdropUrl" placeholder="https://example.com/banner.jpg (optional)" />
+        </div>
+        <div class="image-preview-box">
+          <label>Live Preview:</label>
+          <div class="preview-img-container">
+            <img id="livePreviewImg" src="" alt="Preview" onerror="this.src='https://images.unsplash.com/photo-1518676590629-3dcbd9c5a5c9?w=600&auto=format&fit=crop&q=80'" />
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" onclick="closePosterModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary">
+            <i class="fa-solid fa-check"></i> Save Image URL
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================================================================= -->
+  <!-- MODAL 3: ADD NEW DRAMA / MOVIE (Expand Catalog to 100)            -->
+  <!-- ================================================================= -->
+  <div class="modal-backdrop" id="addMediaModalBackdrop" style="display: none;">
+    <div class="modal-dialog modal-lg">
+      <button class="modal-close-btn" onclick="closeAddMediaModal()">&times;</button>
+      <div class="modal-head">
+        <h2><i class="fa-solid fa-plus-circle"></i> Add New Pakistani Drama or Movie</h2>
+        <p>Expand the PakMDB database catalog directly from the web interface.</p>
+      </div>
+      <form id="addMediaForm" onsubmit="submitAddMedia(event)">
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="newTitle">Title *:</label>
+            <input type="text" id="newTitle" required placeholder="e.g. Kabhi Main Kabhi Tum" />
+          </div>
+          <div class="form-group">
+            <label for="newMediaType">Media Type *:</label>
+            <select id="newMediaType" onchange="toggleMediaTypeFields()">
+              <option value="Drama">Drama (TV / Web Serial)</option>
+              <option value="Movie">Movie (Theatrical Feature)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Dynamic fields based on Drama vs Movie -->
+        <div class="form-grid-2" id="dramaFields">
+          <div class="form-group">
+            <label for="newChannel">TV Channel *:</label>
+            <input type="text" id="newChannel" placeholder="e.g. ARY Digital, Hum TV, Geo" />
+          </div>
+          <div class="form-group">
+            <label for="newEpisodes">Total Episodes *:</label>
+            <input type="number" id="newEpisodes" value="30" min="1" />
+          </div>
+        </div>
+
+        <div class="form-grid-2" id="movieFields" style="display: none;">
+          <div class="form-group">
+            <label for="newDuration">Duration (minutes) *:</label>
+            <input type="number" id="newDuration" value="135" min="1" />
+          </div>
+          <div class="form-group">
+            <label for="newBoxOffice">Box Office Revenue (PKR):</label>
+            <input type="number" id="newBoxOffice" placeholder="e.g. 500000000" />
+          </div>
+        </div>
+
+        <div class="form-grid-3">
+          <div class="form-group">
+            <label for="newHouse">Production House *:</label>
+            <select id="newHouse" required></select>
+          </div>
+          <div class="form-group">
+            <label for="newLanguage">Language *:</label>
+            <select id="newLanguage" required></select>
+          </div>
+          <div class="form-group">
+            <label for="newReleaseDate">Release Date *:</label>
+            <input type="date" id="newReleaseDate" required value="2024-01-01" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Genres (select multiple):</label>
+          <div class="genre-checkbox-grid" id="genreCheckboxGrid"></div>
+        </div>
+
+        <div class="form-group">
+          <label for="newSynopsis">Synopsis / Plot Summary:</label>
+          <textarea id="newSynopsis" rows="3" placeholder="Enter the story summary..."></textarea>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="newPosterUrl">Poster Image Link (URL):</label>
+            <input type="url" id="newPosterUrl" placeholder="https://example.com/poster.jpg" />
+          </div>
+          <div class="form-group">
+            <label for="newBackdropUrl">Backdrop Banner Link (URL):</label>
+            <input type="url" id="newBackdropUrl" placeholder="https://example.com/backdrop.jpg" />
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeAddMediaModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary">
+            <i class="fa-solid fa-floppy-disk"></i> Add to Database
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================================================================= -->
+  <!-- MODAL 4: INSTRUCTOR SQL DEFENSE & LIVE VIVA RUNNER                -->
+  <!-- ================================================================= -->
+  <div class="modal-backdrop" id="sqlModalBackdrop" style="display: none;">
+    <div class="modal-dialog modal-xl">
+      <button class="modal-close-btn" onclick="closeSqlModal()">&times;</button>
+      <div class="modal-head sql-head">
+        <div class="sql-badge-header">
+          <i class="fa-solid fa-graduation-cap"></i>
+          <span>Instructor Defense Playground</span>
+        </div>
+        <h2>Live SQL Query Execution Console</h2>
+        <p>Demonstrate real-time query execution in front of your instructor. Pick any pre-configured question or type a custom ANSI SQL query.</p>
+      </div>
+
+      <div class="sql-console-body">
+        <!-- Preset Questions Buttons -->
+        <div class="sql-presets-sidebar">
+          <h4><i class="fa-solid fa-list-check"></i> Standard Viva Questions:</h4>
+          <div class="preset-buttons-list" id="presetButtonsList">
+            <!-- Buttons dynamically generated with explanations -->
+          </div>
+        </div>
+
+        <!-- SQL Editor and Output Area -->
+        <div class="sql-editor-container">
+          <!-- Query metadata explanation -->
+          <div class="sql-explanation-card" id="sqlExplanationCard">
+            <span class="concept-tag" id="sqlConceptTag">SQL Concepts: INNER JOIN, GROUP BY, AVG</span>
+            <p id="sqlExplanationText">Computes the average star rating and review count for each drama.</p>
+          </div>
+
+          <!-- Code Box -->
+          <div class="sql-textarea-wrapper">
+            <textarea id="sqlQueryInput" rows="6" spellcheck="false" placeholder="Write your SELECT query here..."></textarea>
+            <div class="sql-action-bar">
+              <span class="db-flavor-tag"><i class="fa-solid fa-database"></i> Database: PakMDB (PostgreSQL / SQLite)</span>
+              <button class="btn btn-emerald" id="runSqlBtn" onclick="runCustomSql()">
+                <i class="fa-solid fa-play"></i> Execute Query
+              </button>
+            </div>
+          </div>
+
+          <!-- Query Results Table -->
+          <div class="sql-output-wrapper">
+            <div class="output-header">
+              <h4>Results <span id="sqlExecutionMeta" class="meta-tag"></span></h4>
+            </div>
+            <div class="table-responsive" id="sqlOutputTableWrap">
+              <div class="table-placeholder">
+                <i class="fa-solid fa-table"></i>
+                <p>Click "Execute Query" above to view live database rows.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================================= -->
+  <!-- MODAL 5: STUDENT AUTHENTICATION (SIGN IN & CREATE ACCOUNT)        -->
+  <!-- ================================================================= -->
+  <div class="modal-backdrop" id="authModalBackdrop" style="display: none;">
+    <div class="modal-dialog modal-sm">
+      <button class="modal-close-btn" onclick="closeAuthModal()">&times;</button>
+      
+      <!-- Tab Switcher -->
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab-btn active" id="tabLoginBtn" onclick="switchAuthTab('login')">
+          <i class="fa-solid fa-arrow-right-to-bracket"></i> Sign In
+        </button>
+        <button type="button" class="auth-tab-btn" id="tabSignupBtn" onclick="switchAuthTab('signup')">
+          <i class="fa-solid fa-user-plus"></i> Create Account
+        </button>
+      </div>
+
+      <!-- SIGN IN FORM -->
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="modal-head" style="padding: 10px 0 16px; border: none;">
+          <h2>Student Sign In</h2>
+          <p>Enter your username or university email to review dramas.</p>
+        </div>
+        <div class="form-group">
+          <label for="loginIdentifier">Username or University Email *:</label>
+          <input type="text" id="loginIdentifier" required placeholder="e.g. zeeshan_cs or user@edu.pk" />
+        </div>
+        <div class="form-actions" style="margin-top: 18px;">
+          <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;">
+            <i class="fa-solid fa-arrow-right-to-bracket"></i> Sign In
+          </button>
+        </div>
+        <p class="auth-switch-prompt">
+          New student? <a href="#" onclick="switchAuthTab('signup'); return false;">Create an account in 5 seconds</a>
+        </p>
+      </form>
+
+      <!-- SIGN UP FORM -->
+      <form id="signupForm" onsubmit="handleSignup(event)" style="display: none;">
+        <div class="modal-head" style="padding: 10px 0 16px; border: none;">
+          <h2>Create Student Account</h2>
+          <p>Join PakMDB to post reviews and star ratings for Pakistani dramas.</p>
+        </div>
+        <div class="form-group">
+          <label for="signupUsername">Username *:</label>
+          <input type="text" id="signupUsername" required placeholder="e.g. zeeshan_fast" pattern="[a-zA-Z0-9_-]{3,30}" title="3-30 letters, numbers, underscores" />
+        </div>
+        <div class="form-group">
+          <label for="signupEmail">University / Student Email *:</label>
+          <input type="email" id="signupEmail" required placeholder="e.g. zeeshan@nu.edu.pk" />
+        </div>
+        <div class="form-actions" style="margin-top: 18px;">
+          <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;">
+            <i class="fa-solid fa-user-check"></i> Register Account
+          </button>
+        </div>
+        <p class="auth-switch-prompt">
+          Already have an account? <a href="#" onclick="switchAuthTab('login'); return false;">Sign In here</a>
+        </p>
+      </form>
+    </div>
+  </div>
+
+  <!-- HIDDEN FILE INPUT FOR DIRECT PC POSTER UPLOADS -->
+  <input type="file" id="globalPosterFileInput" accept=".jpg,.jpeg,.png,.webp,image/*" style="display: none;" />
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="toast"></div>
+
+  <!-- Application Logic -->
+  <script src="app.js"></script>
+</body>
+</html>
